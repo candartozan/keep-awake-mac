@@ -8,10 +8,12 @@
 import SwiftUI
 
 @main
-struct Keep_Awake_MacApp: App {
+struct KeepAwakeMacApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        Settings{
+            EmptyView()
         }
     }
 }

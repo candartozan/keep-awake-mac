@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "bolt_filled.svg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
