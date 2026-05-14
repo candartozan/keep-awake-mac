@@ -10,6 +10,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var mouseMover: MouseMover
     @StateObject var launchAtLogin = LaunchAtLogin.shared
+    @Bindable var localization = LocalizationManager.shared
     @State private var showAccessibilityAlert = false
 
     var body: some View {
@@ -21,7 +22,7 @@ struct ContentView: View {
                     .scaledToFit()
                     .frame(width: 20, height: 20)
                     .foregroundColor(mouseMover.isActive ? .accentColor : .secondary)
-                Text("Keep Mac Awake")
+                Text(L10n.appTitle)
                     .font(.headline)
                 Spacer()
                 Circle()
@@ -44,7 +45,7 @@ struct ContentView: View {
                 }) {
                     HStack {
                         Image(systemName: mouseMover.isActive ? "stop.fill" : "play.fill")
-                        Text(mouseMover.isActive ? "Durdur" : "Başlat")
+                        Text(mouseMover.isActive ? L10n.stop : L10n.start)
                             .fontWeight(.medium)
                     }
                     .frame(maxWidth: .infinity)
@@ -55,34 +56,64 @@ struct ContentView: View {
 
                 // MARK: - Interval Input
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Hareket aralığı")
+                    Text(L10n.intervalLabel)
                         .font(.caption)
                         .foregroundColor(.secondary)
                     HStack {
-                        TextField("", value: $mouseMover.intervalMinutes, format: .number)
+                        TextField("", value: $mouseMover.intervalSeconds, format: .number)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 56)
                             .multilineTextAlignment(.center)
-                            .onChange(of: mouseMover.intervalMinutes) { _, newValue in
-                                if newValue < 1 { mouseMover.intervalMinutes = 1 }
-                                if newValue > 120 { mouseMover.intervalMinutes = 120 }
+                            .onChange(of: mouseMover.intervalSeconds) { _, newValue in
+                                if newValue < 1 { mouseMover.intervalSeconds = 1 }
+                                if newValue > 3600 { mouseMover.intervalSeconds = 3600 }
                             }
-                        Text("dakika")
+                        Text(L10n.seconds)
                             .font(.callout)
                             .foregroundColor(.secondary)
                         Spacer()
-                        Stepper("", value: $mouseMover.intervalMinutes, in: 1...120)
+                        Stepper("", value: $mouseMover.intervalSeconds, in: 1...3600)
                             .labelsHidden()
                     }
                 }
 
-                // MARK: - Launch at login
-                Toggle(isOn: $launchAtLogin.isEnabled) {
-                    Text("Mac açılınca otomatik başlat")
-                        .font(.callout)
+                // MARK: - Toggles
+                VStack(spacing: 8) {
+                    HStack {
+                        Text(L10n.launchAtLogin)
+                            .font(.callout)
+                        Spacer()
+                        Toggle("", isOn: $launchAtLogin.isEnabled)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .labelsHidden()
+                    }
+
+                    HStack {
+                        Text(L10n.startActiveOnLaunch)
+                            .font(.callout)
+                        Spacer()
+                        Toggle("", isOn: $mouseMover.startActiveOnLaunch)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .labelsHidden()
+                    }
+
+                    HStack {
+                        Text(L10n.language)
+                            .font(.callout)
+                        Spacer()
+                        Picker("", selection: $localization.currentLanguage) {
+                            ForEach(AppLanguage.allCases) { lang in
+                                Text(lang.displayName).tag(lang)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .controlSize(.small)
+                        .fixedSize()
+                    }
                 }
-                .toggleStyle(.switch)
-                .controlSize(.small)
             }
             .padding()
 
@@ -90,12 +121,12 @@ struct ContentView: View {
 
             // MARK: - Stats
             VStack(alignment: .leading, spacing: 8) {
-                Text("İstatistikler")
+                Text(L10n.statistics)
                     .font(.caption)
                     .foregroundColor(.secondary)
 
                 HStack {
-                    Text("Toplam hareket:")
+                    Text(L10n.totalMoves)
                         .font(.callout)
                     Spacer()
                     Text("\(mouseMover.totalMoves)")
@@ -105,7 +136,7 @@ struct ContentView: View {
                 }
 
                 HStack(alignment: .top) {
-                    Text("Son hareket:")
+                    Text(L10n.lastMove)
                         .font(.callout)
                     Spacer()
                     Text(lastMoveText)
@@ -115,7 +146,7 @@ struct ContentView: View {
                 }
 
                 Button(action: { mouseMover.resetStats() }) {
-                    Text("Sıfırla")
+                    Text(L10n.reset)
                         .font(.caption)
                 }
                 .buttonStyle(.borderless)
@@ -129,7 +160,7 @@ struct ContentView: View {
             HStack {
                 Spacer()
                 Button(action: { NSApplication.shared.terminate(nil) }) {
-                    Text("Çıkış")
+                    Text(L10n.quit)
                         .font(.caption)
                 }
                 .buttonStyle(.borderless)
@@ -138,10 +169,10 @@ struct ContentView: View {
             .padding(.vertical, 6)
         }
         .frame(width: 280)
-        .alert("Accessibility İzni Gerekli", isPresented: $showAccessibilityAlert) {
-            Button("Tamam", role: .cancel) { }
+        .alert(L10n.accessibilityAlertTitle, isPresented: $showAccessibilityAlert) {
+            Button(L10n.ok, role: .cancel) { }
         } message: {
-            Text("Mouse imlecini hareket ettirmek için Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik bölümünden Keep Awake Mac'e izin vermelisin. İzin verdikten sonra uygulamayı yeniden başlat.")
+            Text(L10n.accessibilityAlertMessage)
         }
     }
 

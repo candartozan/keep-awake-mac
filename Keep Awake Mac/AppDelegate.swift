@@ -20,7 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem.button {
-            button.image = menuBarImage(named: "bolt_filled")
+            button.image = menuBarImage(named: "bolt")
             button.action = #selector(statusBarButtonClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.target = self
@@ -38,6 +38,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         mouseMover.onStatusChange = { [weak self] isActive in
             DispatchQueue.main.async {
                 self?.updateMenuBarIcon(isActive: isActive)
+            }
+        }
+
+        // Başlangıçta etkinleştir ayarı açıksa otomatik başlat
+        if mouseMover.startActiveOnLaunch {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.mouseMover.start()
             }
         }
     }

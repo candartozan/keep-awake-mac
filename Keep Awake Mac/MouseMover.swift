@@ -14,9 +14,9 @@ class MouseMover: ObservableObject {
 
     // MARK: - Published State
     @Published var isActive: Bool = false
-    @Published var intervalMinutes: Int {
+    @Published var intervalSeconds: Int {
         didSet {
-            UserDefaults.standard.set(intervalMinutes, forKey: "intervalMinutes")
+            UserDefaults.standard.set(intervalSeconds, forKey: "intervalSeconds")
             if isActive {
                 restartTimer()
             }
@@ -34,6 +34,11 @@ class MouseMover: ObservableObject {
             }
         }
     }
+    @Published var startActiveOnLaunch: Bool {
+        didSet {
+            UserDefaults.standard.set(startActiveOnLaunch, forKey: "startActiveOnLaunch")
+        }
+    }
 
     // MARK: - Callbacks
     var onStatusChange: ((Bool) -> Void)?
@@ -43,11 +48,12 @@ class MouseMover: ObservableObject {
 
     private init() {
         // UserDefaults'tan kaydedilmiş değerleri yükle
-        let savedInterval = UserDefaults.standard.integer(forKey: "intervalMinutes")
-        self.intervalMinutes = savedInterval == 0 ? 4 : savedInterval
+        let savedInterval = UserDefaults.standard.integer(forKey: "intervalSeconds")
+        self.intervalSeconds = savedInterval == 0 ? 240 : savedInterval
 
         self.totalMoves = UserDefaults.standard.integer(forKey: "totalMoves")
         self.lastMoveDate = UserDefaults.standard.object(forKey: "lastMoveDate") as? Date
+        self.startActiveOnLaunch = UserDefaults.standard.bool(forKey: "startActiveOnLaunch")
     }
 
     // MARK: - Public Control
@@ -86,7 +92,7 @@ class MouseMover: ObservableObject {
 
     private func startTimer() {
         timer?.invalidate()
-        let interval = TimeInterval(intervalMinutes * 60)
+        let interval = TimeInterval(intervalSeconds)
         timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             self?.performJiggle()
         }
